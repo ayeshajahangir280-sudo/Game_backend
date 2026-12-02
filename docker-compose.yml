@@ -6,6 +6,11 @@ services:
       POSTGRES_PASSWORD: indoor
       POSTGRES_DB: indoor
     volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U indoor -d indoor"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
   api:
     build: .
     ports: ["4000:4000"]
@@ -13,6 +18,8 @@ services:
       DATABASE_URL: postgres://indoor:indoor@db:5432/indoor
       JWT_SECRET: ${JWT_SECRET:-change-me}
       GOOGLE_CLIENT_IDS: ${GOOGLE_CLIENT_IDS:-}
-    depends_on: [db]
+    depends_on:
+      db:
+        condition: service_healthy
 volumes:
   dbdata:
