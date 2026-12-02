@@ -26,6 +26,7 @@ export function makeApp({ svc, auth }) {
 
   app.get('/matches', guard, h((q) => svc.listFor(q.user)));
   app.post('/matches', guard, withMe((q) => svc.create(q.user, q.body)));
+  app.post('/matches/practice', guard, withMe((q) => svc.createPractice(q.user, q.body)));
   app.post('/matches/join', guard, h(async (q) => {
     const r = await svc.join(q.user, q.body);
     return { matchId: r.matchId, role: r.role };

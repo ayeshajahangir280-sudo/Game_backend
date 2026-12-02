@@ -267,6 +267,25 @@ export class MatchService {
     return m;
   }
 
+  /** One person plays alone against bots. The creator stays the umpire but also plays. */
+  async createPractice(user, { skill = 'normal', skins = 1, oversPerSkin = 2 } = {}) {
+    const m = await this.create(user, {
+      name: 'Practice vs Computer',
+      teamAName: 'You',
+      teamBName: 'Computer',
+      skins,
+      oversPerSkin,
+      oversPerPlayer: 1,
+      autoplay: true,
+    });
+    m.teams[0].players.push({ id: uid(), name: user.name, userId: user.id });
+    if (!m.participants.includes(user.id)) m.participants.push(user.id);
+    this.commit(m);
+    await this.fillBots(m.id, user, skill);
+    await this.start(m.id, user);
+    return this.cache.get(m.id);
+  }
+
   async listFor(user) {
     const list = await this.store.listMatchesForUser(user.id);
     return list.map((m) => {

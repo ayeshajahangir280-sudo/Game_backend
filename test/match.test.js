@@ -289,3 +289,17 @@ test('settings change only in the lobby, and are validated', async () => {
   await svc.start(m.id, umpire);
   await assert.rejects(() => svc.updateSettings(m.id, umpire, { skins: 1 }), /before the match starts/);
 });
+
+test('practice mode: one person vs computer starts live and runs to a result', async () => {
+  const { svc, sched } = setup({ seed: 3 });
+  const m = await svc.createPractice(alice, { skill: 'easy' });
+  assert.equal(m.stage, 'live');
+  assert.equal(m.umpireId, alice.id);
+  assert.equal(m.teams[0].players.length, 2);
+  assert.ok(m.teams[0].players.some((p) => p.userId === alice.id));
+  assert.equal(m.teams[1].players.length, 2);
+  assert.ok(m.teams[1].players.every((p) => p.bot));
+  assert.ok(m.participants.includes(alice.id));
+  runUntilComplete(svc, sched, m.id);
+  assert.ok(svc.snapshot(svc.cache.get(m.id)).view.result);
+});
